@@ -5,7 +5,7 @@ from PyQt5.QtWidgets import (
     QApplication, QMainWindow, QWidget, QDialog,
     QVBoxLayout, QHBoxLayout, QFormLayout,
     QPushButton, QLabel, QMessageBox,
-    QLineEdit, QSpinBox, QDialogButtonBox
+    QSpinBox, QDialogButtonBox
 )
 from PyQt5.QtCore import QSettings, Qt, QThread, pyqtSignal, QTimer
 
@@ -14,21 +14,19 @@ from pymobiledevice3.lockdown import create_using_usbmux
 from exploits import get_exploit
 from exploits.common import parse_version
 from exploits.itunesstored.itunesstored import (
-    DEFAULT_ATTEMPTS, DEFAULT_BACKEND_URL, ItunesstoredExploit
+    DEFAULT_ATTEMPTS, ItunesstoredExploit
 )
 
 
 def load_settings():
     settings = QSettings()
     return {
-        'backend_url': settings.value('backend_url', DEFAULT_BACKEND_URL, str),
         'attempts': settings.value('attempts', DEFAULT_ATTEMPTS, int),
     }
 
 
 def save_settings(settings):
     out = QSettings()
-    out.setValue('backend_url', settings['backend_url'])
     out.setValue('attempts', settings['attempts'])
 
 
@@ -37,10 +35,6 @@ class SettingsDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle('Settings')
 
-        self.backend_url = QLineEdit(settings['backend_url'])
-        self.backend_url.setPlaceholderText(DEFAULT_BACKEND_URL)
-        self.backend_url.setMinimumWidth(320)
-
         self.attempts = QSpinBox()
         self.attempts.setRange(1, 99)
         self.attempts.setValue(settings['attempts'])
@@ -48,7 +42,6 @@ class SettingsDialog(QDialog):
         layout = QFormLayout(self)
         layout.setLabelAlignment(Qt.AlignLeft | Qt.AlignVCenter)
         layout.addRow(QLabel('<b>itunesstored</b>'))
-        layout.addRow('Backend URL:', self.backend_url)
         layout.addRow('Attempts:', self.attempts)
 
         buttons = QDialogButtonBox(QDialogButtonBox.Save | QDialogButtonBox.Cancel)
@@ -58,7 +51,6 @@ class SettingsDialog(QDialog):
 
     def values(self):
         return {
-            'backend_url': self.backend_url.text().strip() or DEFAULT_BACKEND_URL,
             'attempts': self.attempts.value(),
         }
 
@@ -109,7 +101,7 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
 
-        self.setWindowTitle('hacktiv8 v1.2.2')
+        self.setWindowTitle('hacktiv8 v1.3.0')
         self.setFixedSize(500, 200)
 
         self.version = (0,)
@@ -168,13 +160,7 @@ class MainWindow(QMainWindow):
             self._set_state(f'Unsupported {product} iOS version: {version}', False)
             return
 
-        try:
-            supported = asyncio.run(exploit_cls.available(product, build, udid, **self.settings))
-        except Exception:
-            self._set_state('Could not reach backend. Please check your internet connection!', False)
-            return
-
-        if not supported:
+        if not asyncio.run(exploit_cls.available(product, build, udid, **self.settings)):
             self._set_state(exploit_cls.unavailable.format(product=product, version=version), False)
             return
 
@@ -192,14 +178,10 @@ class MainWindow(QMainWindow):
             save_settings(self.settings)
 
     def start_activation(self):
-        if ItunesstoredExploit.supports(self.version):
-            note = 'Please ensure it is connected to Wi-Fi.'
-        else:
-            note = 'Your device will reboot during the process.'
         QMessageBox.information(
             self,
             'Info',
-            'Your device will now be activated. ' + note
+            'Your device will now be activated. Your device will reboot during the process.'
         )
 
         self.timer.stop()

@@ -2,4 +2,3 @@ paramiko==3.5.1
 pyinstaller==6.21.0
 pymobiledevice3==11.55.0
 pyqt5==5.15.11
-requests==2.34.2
