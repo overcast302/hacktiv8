@@ -19,6 +19,7 @@ The authors and contributors take no responsibility for any misuse or damage cau
 - [pkkf5673](https://github.com/bablaerrr)
 - [bl_sbx](https://github.com/hanakim3945/bl_sbx)
 - [pymobiledevice3](https://github.com/doronz88/pymobiledevice3)
+- [Noxxz1su](https://github.com/Noxxz1su)
 
 ## License
 
