@@ -5,7 +5,7 @@ from PyQt5.QtWidgets import (
     QApplication, QMainWindow, QWidget, QDialog,
     QVBoxLayout, QHBoxLayout, QFormLayout,
     QPushButton, QLabel, QMessageBox,
-    QSpinBox, QDialogButtonBox
+    QSpinBox, QCheckBox, QDialogButtonBox
 )
 from PyQt5.QtCore import QSettings, Qt, QThread, pyqtSignal, QTimer
 
@@ -22,12 +22,14 @@ def load_settings():
     settings = QSettings()
     return {
         'attempts': settings.value('attempts', DEFAULT_ATTEMPTS, int),
+        'template': settings.value('template', True, bool),
     }
 
 
 def save_settings(settings):
     out = QSettings()
     out.setValue('attempts', settings['attempts'])
+    out.setValue('template', settings['template'])
 
 
 class SettingsDialog(QDialog):
@@ -39,10 +41,14 @@ class SettingsDialog(QDialog):
         self.attempts.setRange(1, 99)
         self.attempts.setValue(settings['attempts'])
 
+        self.template = QCheckBox()
+        self.template.setChecked(settings['template'])
+
         layout = QFormLayout(self)
         layout.setLabelAlignment(Qt.AlignLeft | Qt.AlignVCenter)
         layout.addRow(QLabel('<b>itunesstored</b>'))
         layout.addRow('Attempts:', self.attempts)
+        layout.addRow('Use MobileGestalt cache template:', self.template)
 
         buttons = QDialogButtonBox(QDialogButtonBox.Save | QDialogButtonBox.Cancel)
         buttons.accepted.connect(self.accept)
@@ -52,6 +58,7 @@ class SettingsDialog(QDialog):
     def values(self):
         return {
             'attempts': self.attempts.value(),
+            'template': self.template.isChecked(),
         }
 
 
@@ -101,7 +108,7 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
 
-        self.setWindowTitle('hacktiv8 v1.3.0')
+        self.setWindowTitle('hacktiv8 v1.3.1')
         self.setFixedSize(500, 200)
 
         self.version = (0,)
