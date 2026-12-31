@@ -108,7 +108,7 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
 
-        self.setWindowTitle('hacktiv8 v1.3.1')
+        self.setWindowTitle('hacktiv8 v1.3.2')
         self.setFixedSize(500, 200)
 
         self.version = (0,)
